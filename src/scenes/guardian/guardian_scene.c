@@ -1242,7 +1242,7 @@ static const BonusDef BONUS_DEFS[] = {
             ">Rise, then...~ ^and learn\nwhat your oath is worth!",
         },
         .outro = {
-            "^Ah...~ ^so this is how\nthe oath ends.",
+            "^Ah...~ ^so the oath\noutlives us both.",
             "^Not in glory...~\n<but on my knees.",
             "^Carry it, knight...~\n<better than I did.",
         },
@@ -1267,9 +1267,9 @@ static const BonusDef BONUS_DEFS[] = {
             ">So look upon me,~\n^thief of dawns...~ <and\nBURN.",
         },
         .outro = {
-            "^You think this...~\n^is victory?",
+            "^What have you won?~\n^A doomed crown~ ^of ash,\n^for a world gone cold.",
             "^Every dawn you see~\n^will be my corpse,\n<rising.",
-            ">Freeze in the dark,~\n^knight...~ <without me.",
+            ">Wither in the dark,~\n^knight...~ <without me.",
         },
         .dropAt = 4,
         .line = {
@@ -1293,6 +1293,7 @@ static const BonusDef BONUS_DEFS[] = {
         },
         .outro = {
             "^So... warm...~\n^I had forgotten.",
+            "^A thousand autumns...~\n^then aeons...~ ^Suffering\n<forgot its name.",
             "^Leave me the dark,~\n^knight.~ <It is all\nI ever was.",
         },
         .dropAt = 3,
