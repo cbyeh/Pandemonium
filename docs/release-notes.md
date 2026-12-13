@@ -1,9 +1,10 @@
 **Which ROM:** `Pandemonium.z64` for real hardware, flashcarts and Ares. `The.Pandemonium.z64` for Delta and Mupen.
-Smaller download? **v1.0.1-mono** is the same game with the music in mono (10.8 MB).
+Smaller download? **v1.0.1-mono** is the same game with the music in mono (12.7 MB).
 
-A dark-fantasy souls-like boss rush for the N64, inspired by Elden Ring.
+**New in 1.0.1**
+- **Skills evolve once a climb:** pick the skill you'll take to its final form, and feel it. Halfmoon Slash is the high-risk, high-reward choice, Moon Blade Dance the safe one, Crescent Cleave between them.
+- **Stagger builds pay off:** a broken stance hits harder and lasts longer, so a Shattering Dance run is a real way to win.
+- **One cooldown path:** Moon Mastery or its new rival Lunar Tide, and no pick goes to waste. Skill Mastery and Starfall now power up your skills instead.
+- **Retuned boons:** Storm, Waxing Moon, Heavy Hand and Berserker reworked; Red Thirst toned down.
+- **Fixes:** Elite rewards level up your boons again, and the Tower's cards no longer crowd the Details button.
 
-- **Five bosses to learn:** the Guardian and Guardian Unbound, then three harder Bonus bosses: the Fallen Warrior, the Shackled Sun and Shadowborne, a crystal dragon that moves like a living thing, its great wings spreading as it sweeps the hall with beams and fire. Every attack has a tell and hits where it's drawn.
-- **The Tower:** a roguelite climb of floors and circles. Pick Boons, risk Pacts, survive Nights, carry a Relic, and spend Embers on permanent upgrades.
-- **Combat with weight:** hit-stop, perfect dodges, Elden Ring-style stance breaks, and three skills to learn: Moon Blade Dance, Halfmoon Slash and Crescent Cleave.
-- **Built for the N64:** 60 fps fights on hardware, a faster build for Delta and Mupen, eight skins (three earned), three save slots and three button layouts.
