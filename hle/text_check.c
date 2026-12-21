@@ -43,17 +43,40 @@ static void check(const char *s, int n, void *caller)
     }
 }
 
+struct rdpq_paragraph_s *__real_rdpq_paragraph_build(const void *parms, uint8_t font, const char *utf8, int *nbytes);
+// a one-line text (no wrap) wider than its .width: libdragon cuts it off at the edge (the Armory's help, 2026-12-21).
+// Laid out again unbounded and measured; each cut string logged once ("[textclip]", its widths and caller)
+int hle_textclip_count;
+static void clip_check(const rdpq_textparms_t *p, uint8_t font, const char *s, int n, void *caller)
+{
+    if (!p || p->width <= 0 || p->wrap > WRAP_ELLIPSES || n <= 0) return;
+    static uint32_t seen[256]; static int nseen;
+    uint32_t h = 2166136261u; for (int i = 0; i < n; i++) h = (h ^ (uint8_t)s[i]) * 16777619u;
+    h ^= (uint32_t)p->width << 20;
+    for (int i = 0; i < nseen; i++) if (seen[i] == h) return;
+    rdpq_textparms_t q = *p; q.width = 0; q.height = 0; q.align = ALIGN_LEFT; q.valign = VALIGN_TOP;
+    int m = n;
+    rdpq_paragraph_t *l = (rdpq_paragraph_t *)__real_rdpq_paragraph_build(&q, font, s, &m);     // (libdragon names the struct apart from its typedef)
+    float w = l->bbox.x1 - l->bbox.x0;
+    rdpq_paragraph_free(l);
+    if (w <= p->width + 0.5f) return;
+    if (nseen < 256) seen[nseen++] = h;
+    hle_textclip_count++;
+    debugf("[textclip] CUT: %.0f px in %d (from %p): %.*s\n", (double)w, p->width, caller, n > 80 ? 80 : n, s);
+}
+
 struct rdpq_paragraph_s;
 struct rdpq_paragraph_s *__real___rdpq_paragraph_build(const void *parms, uint8_t font, const char *utf8, int *nbytes, struct rdpq_paragraph_s *layout);
 struct rdpq_paragraph_s *__wrap___rdpq_paragraph_build(const void *parms, uint8_t font, const char *utf8, int *nbytes, struct rdpq_paragraph_s *layout)
 {
     check(utf8, *nbytes, __builtin_return_address(0));
+    clip_check(parms, font, utf8, *nbytes, __builtin_return_address(0));
     return __real___rdpq_paragraph_build(parms, font, utf8, nbytes, layout);
 }
-struct rdpq_paragraph_s *__real_rdpq_paragraph_build(const void *parms, uint8_t font, const char *utf8, int *nbytes);
 struct rdpq_paragraph_s *__wrap_rdpq_paragraph_build(const void *parms, uint8_t font, const char *utf8, int *nbytes)
 {
     check(utf8, *nbytes, __builtin_return_address(0));
+    clip_check(parms, font, utf8, *nbytes, __builtin_return_address(0));
     return __real_rdpq_paragraph_build(parms, font, utf8, nbytes);
 }
 

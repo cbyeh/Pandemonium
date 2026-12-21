@@ -1,7 +1,8 @@
 #!/bin/bash
 # Release QA (the release skill's step 4): from this checkout's HEAD, build and run in Mupen
 #   - every menu (HLE_TEST_MENUS), the Tower's UI walk (HLE_TEST_TOWER_NAV) and a 4-floor climb
-#     (HLE_TEST_TOWER_RUN), each with HLE_TEXT_CHECK (every drawn string checked for garbage)
+#     (HLE_TEST_TOWER_RUN), each with HLE_TEXT_CHECK (every drawn string checked for garbage, and one-line
+#     texts for being cut off at their width)
 #   - the given release ROMs to the title (shots; release ROMs print no log)
 # and fail on any assert or exception, any [textcheck] BAD, a menu or nav FAIL, or a climb that
 # doesn't reach floor 4. Usage: tools/release_qa.sh [<Pandemonium.z64> <"The Pandemonium.z64">]
@@ -19,9 +20,11 @@ run_test() {     # name, flags, frames
     mv pandemonium-hle.z64 "$OUT/$n.z64"
     TIMEOUT=900 ~/n64/emu/run.sh "$OUT/$n.z64" "$frames,$((frames + 10))" "$OUT/o_$n" > /dev/null 2>&1
     LOG="$OUT/o_$n/log.txt"
-    local asserts bad
+    local asserts bad cut
     asserts=$(LC_ALL=C grep -cE "ASSERTION FAILED|Exception|exception at" "$LOG")
     bad=$(LC_ALL=C grep -c "\[textcheck\] BAD" "$LOG")
+    cut=$(LC_ALL=C grep -c "\[textclip\] CUT" "$LOG")
+    [ "$cut" -gt 0 ] && { say "FAIL $n: $cut one-line texts cut off at their box"; LC_ALL=C grep -m10 "\[textclip\] CUT" "$LOG" | sed 's/.*IS64: //'; fail=1; }
     [ "$asserts" -gt 0 ] && { say "FAIL $n: $asserts assert/exception lines"; LC_ALL=C grep -m3 -A2 "ASSERTION\|xception" "$LOG"; fail=1; }
     [ "$bad" -gt 0 ] && { say "FAIL $n: $bad bad strings"; LC_ALL=C grep -m5 "\[textcheck\] BAD" "$LOG" | sed 's/.*IS64: //'; fail=1; }
 }

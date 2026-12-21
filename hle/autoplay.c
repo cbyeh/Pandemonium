@@ -307,7 +307,7 @@ void hle_autoplay(joypad_inputs_t *in, joypad_buttons_t *pressed)
     { extern void hle_textcheck_selftest(void); if (frame == 100) hle_textcheck_selftest(); }
 #endif
 #ifdef HLE_TEXT_CHECK     // every 600 frames: the bad strings so far (0: none)
-    { extern int hle_textcheck_bad; if (frame % 600 == 0) debugf("[textcheck] %d bad so far (frame %d)\n", hle_textcheck_bad, frame); }
+    { extern int hle_textcheck_bad, hle_textclip_count; if (frame % 600 == 0) debugf("[textcheck] %d bad, %d cut so far (frame %d)\n", hle_textcheck_bad, hle_textclip_count, frame); }
 #endif
 #ifdef HLE_TEST_DIRTY_HEAP  // test aid: freed heap left full of garbage (finds memory used before it is set)
     if (frame == 400 || frame == 900) {
@@ -1380,7 +1380,7 @@ void hle_autoplay(joypad_inputs_t *in, joypad_buttons_t *pressed)
             }
             if (!seq[step]) { phase = 6; t0 = frame; }
         } else if (phase == 6) {      // the Elite down: its draft over the Sun's hall (its fire)
-            if (t == 1) boss_apply_damage(boss, boss->maxHealth * 2.0f);
+            if (t == 1 && boss) boss_apply_damage(boss, boss->maxHealth * 2.0f);
             if (tower_draft_is_open() && t > 1) { debugf("[gallery] the draft over the Sun's hall (VI %d, frame %d)\n", (int)dragon_vi_frame(), frame); phase = 5; t0 = frame; }     // (then the death: over the draft)
             if (t > 600) { phase = 5; t0 = frame; }
         } else if (phase == 5) {
