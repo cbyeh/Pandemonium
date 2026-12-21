@@ -1118,12 +1118,64 @@ static void menu_row(UiRect r, int y, bool sel, int style, const char *left, con
     rdpq_text_printf(&(rdpq_textparms_t){ .width = w - UI_RIGHT_W, .style_id = style }, FONT_UNBALANCED, x, y, "%s", left);
     if (right[0]) tower_money_text(x + w - UI_RIGHT_W - 40, y, UI_RIGHT_W + 40, ALIGN_RIGHT, style, right);
 }
-// a row's line of help over the footer (one line: the box ends under it; its room kept when a row has none)
+// row i's line of help in the list menus (the Shrine, Armory, Relics, Skins, Unlocks, Offerings; "" for none)
+static const char *row_help(int i)
+{
+    int rows = get_menu_option_count(currentMenu);
+    switch (currentMenu) {
+    case MENU_SHRINE:
+        return i < MENU_SHRINE_UPGRADES ? tower_upgrade_desc((UpgradeId)i)
+             : i == MENU_SHRINE_RELIC ? "Choose the relic you climb with"
+             : i == MENU_SHRINE_NIGHTFARER ? "A tracker's winged helm and blue coat"
+             : i == MENU_SHRINE_PACKS ? "New boons and skill forms"
+             : i == MENU_SHRINE_ARMORY ? "Choose your sword, in every fight"
+             : "Skills are learned in the climb";
+    case MENU_ARMORY: {
+        int id = weapon_at_row(i);
+        return id < 0 ? "" : !weapon_available(id) ? "Found deeper in the Tower" : weapon_desc(id);
+    }
+    case MENU_UNLOCKS: return i == rows - 1 ? "" : tower_pack_brief(i);
+    case MENU_RELICS:  return i == rows - 1 ? "" : i == 0 ? "Climb without a relic" : tower_relic_desc(i - 1);
+    case MENU_SKINS:
+        return i == rows - 1 ? "" : i == SKIN_COUNT ? (save_controller_sunforged_unlocked() ? "Your skills in gold and white" : "It burns at the Tower's summit")
+             : save_controller_skin_unlocked(i) ? "" : skin_lock_hint(i);
+    case MENU_OFFERINGS: {
+        if (i >= rows - 1) return "";
+        const char *why = tower_offer_why(i);
+        return why[0] ? why : tower_offer_brief(i);
+    }
+    default: return "";
+    }
+}
+// the help's width (the safe rect's: both passes agree) and its lines: the most any row of this menu needs, so pages
+// and the box keep still as the cursor moves (one at the usual overscan; more when a large setting narrows the box)
+static int help_w(void) { return MB_W(ui_safe_rect()); }
+static int help_lines(void)
+{
+    static int m = -1, w = -1, held = -1, n = 1;
+    int W = help_w(), h = currentMenu == MENU_OFFERINGS ? tower_offers_held() : 0;
+    if (m != currentMenu || w != W || held != h) {     // (measured once a menu and width: each measure builds a paragraph)
+        m = currentMenu; w = W; held = h; n = 1;
+        for (int i = 0, rows = get_menu_option_count(currentMenu); i < rows; i++) {
+            int k = ui_text_lines(row_help(i), W);
+            if (k > n && k != UI_TOO_WIDE) n = k;     // (a word wider than the box: left on one line)
+        }
+    }
+    return n;
+}
+// a row's line of help over the footer (the box ends under it; its room kept when a row has none). Too wide for one
+// line (a large overscan setting): word-wrapped upward from the same baseline, into the room list_page leaves for it
 static void menu_help(UiRect r, int style, const char *s)
 {
+    int up = (help_lines() - 1) * ui_line_pitch();
     ui_track_foot(true);
-    ui_track(MB_X(r) + MB_W(r) / 2, MB_HELP(r) - 10, MB_X(r) + MB_W(r) / 2, MB_HELP(r) + 3);
-    if (s && s[0]) rdpq_text_printf(&(rdpq_textparms_t){ .align = ALIGN_CENTER, .width = MB_W(r), .style_id = style }, FONT_UNBALANCED, MB_X(r), MB_HELP(r), "%s", s);
+    ui_track(MB_X(r) + MB_W(r) / 2, MB_HELP(r) - 10 - up, MB_X(r) + MB_W(r) / 2, MB_HELP(r) + 3);
+    if (s && s[0]) {
+        int W = help_w(), k = ui_text_lines(s, W);
+        if (k <= 1 || k == UI_TOO_WIDE) rdpq_text_printf(&(rdpq_textparms_t){ .align = ALIGN_CENTER, .width = MB_W(r), .style_id = style }, FONT_UNBALANCED, MB_X(r), MB_HELP(r), "%s", s);
+        else rdpq_text_printf(&(rdpq_textparms_t){ .align = ALIGN_CENTER, .width = W, .wrap = WRAP_WORD, .style_id = style }, FONT_UNBALANCED,
+                              MB_X(r) + (MB_W(r) - W) / 2, MB_HELP(r) - (k - 1) * ui_line_pitch(), "%s", s);
+    }
     ui_track_foot(false);
 }
 // A list longer than the box holds (the Shrine's at a large overscan setting): a page of its rows at a time, the
@@ -1131,7 +1183,7 @@ static void menu_help(UiRect r, int style, const char *s)
 static int list_page(UiRect r, int y0, int pitch, int rows)
 {
     UiRect sr = ui_safe_rect();     // (by the safe rect, as measured: the fit box holds as many, and both passes agree)
-    int per = (MB_HELP(sr) - 14 - (y0 - r.y0 + sr.y0)) / pitch + 1;
+    int per = (MB_HELP(sr) - 14 - (help_lines() - 1) * ui_line_pitch() - (y0 - r.y0 + sr.y0)) / pitch + 1;     // (over a help of more lines: fewer)
     if (per < 3) per = 3;
     if (per >= rows) { s_listPer = 0; return rows; }
     s_listPer = per;
@@ -1361,12 +1413,7 @@ static void menu_body(UiRect r0)
                           i < MENU_SHRINE_UPGRADES ? tower_upgrade_name((UpgradeId)i) : i == MENU_SHRINE_COUNT - 1 ? NULL : name);
         }
         // what the selected one does
-        const char *desc = selectedOption < MENU_SHRINE_UPGRADES ? tower_upgrade_desc((UpgradeId)selectedOption)
-                         : selectedOption == MENU_SHRINE_RELIC ? "Choose the relic you climb with"
-                         : selectedOption == MENU_SHRINE_NIGHTFARER ? "A tracker's winged helm and blue coat"
-                         : selectedOption == MENU_SHRINE_PACKS ? "New boons and skill forms"
-                         : selectedOption == MENU_SHRINE_ARMORY ? "Choose your sword, in every fight"
-                         : "Skills are learned in the climb";
+        const char *desc = row_help(selectedOption);
         // too few Embers for it: why A buys nothing, red (as the Offerings' refusals)
         int c = selectedOption < MENU_SHRINE_UPGRADES ? tower_upgrade_cost((UpgradeId)selectedOption) : selectedOption == MENU_SHRINE_NIGHTFARER ? tower_nightfarer_cost() : -1;
         bool poor = c >= 0 && tower_embers() < c;
@@ -1390,7 +1437,7 @@ static void menu_body(UiRect r0)
         }
         int sel = weapon_at_row(selectedOption) >= 0 ? weapon_at_row(selectedOption) : WPN_COUNT;
         bool poor = sel < WPN_COUNT && !weapon_owned(sel) && weapon_available(sel) && tower_embers() < weapon_cost(sel);
-        const char *desc = sel >= WPN_COUNT ? "" : !weapon_available(sel) ? "Found deeper in the Tower" : weapon_desc(sel);
+        const char *desc = row_help(selectedOption);
         menu_help(r, poor ? FONT_STYLE_RED : FONT_STYLE_GREY, poor ? "Not enough Embers" : desc);
     } else if (currentMenu == MENU_RELICS || currentMenu == MENU_SKINS || currentMenu == MENU_UNLOCKS) {
         // a list: name on the left, its state on the right, what the hovered one does below
@@ -1429,11 +1476,7 @@ static void menu_body(UiRect r0)
             if (relics || packs) menu_row_icon(r, y, i == selectedOption, grey ? FONT_STYLE_GREY : FONT_STYLE_WHITE, name, right, i == rows - 1 || (relics && i == 0) ? NULL : name);
             else menu_row(r, y, i == selectedOption, grey ? FONT_STYLE_GREY : FONT_STYLE_WHITE, name, right);
         }
-        const char *desc = selectedOption == rows - 1 ? ""
-                         : packs ? tower_pack_brief(selectedOption)
-                         : relics ? (selectedOption == 0 ? "Climb without a relic" : tower_relic_desc(selectedOption - 1))
-                         : selectedOption == SKIN_COUNT ? (save_controller_sunforged_unlocked() ? "Your skills in gold and white" : "It burns at the Tower's summit")
-                         : save_controller_skin_unlocked(selectedOption) ? "" : skin_lock_hint(selectedOption);
+        const char *desc = row_help(selectedOption);
         int c = selectedOption == rows - 1 ? -1 : packs ? tower_pack_cost(selectedOption) : relics && selectedOption > 0 ? tower_relic_cost(selectedOption - 1) : -1;
         bool poor = c >= 0 && tower_embers() < c;
         menu_help(r, poor ? FONT_STYLE_RED : FONT_STYLE_GREY, poor ? "Not enough Embers" : desc);
@@ -1462,7 +1505,7 @@ static void menu_body(UiRect r0)
         }
         // why A can't set it aside in red, as the Shop's refusals; else what it does
         const char *why = selectedOption < rows - 1 ? tower_offer_why(selectedOption) : "";
-        menu_help(r, why[0] ? FONT_STYLE_RED : FONT_STYLE_GREY, selectedOption < rows - 1 ? (why[0] ? why : tower_offer_brief(selectedOption)) : "");
+        menu_help(r, why[0] ? FONT_STYLE_RED : FONT_STYLE_GREY, row_help(selectedOption));
     } else if (currentMenu == MENU_CODEX) {
         // the topics, paged (ui_pages), the corners on the title row
         ui_pager_draw(&codexPager, RUN_TX, RUN_CY, RUN_TW, "CODEX");
