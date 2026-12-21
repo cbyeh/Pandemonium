@@ -280,7 +280,7 @@ static const struct { const char *adj, *desc; } RELIC_FX[RELIC_FX_COUNT] = {
     [RELIC_HEALTH]  = { "Hale",    "+15 max health" },
     [RELIC_STAMINA] = { "Swift",   "+20% stamina regen" },
     [RELIC_EMBERS]  = { "Gilded",  "+20% Embers" },
-    [RELIC_SKILL]   = { "Sage",    "Start knowing a skill" },
+    [RELIC_SKILL]   = { "Sage",    "Start with a skill" },
     [RELIC_FURY]    = { "Wrathful",    "+15% damage" },
     [RELIC_AVARICE] = { "Avaricious",  "+40% Embers" },
     [RELIC_BLESSED] = { "Blessed",     "Start with a boon" },
@@ -5712,6 +5712,12 @@ int tower_test_offerings(void)
         CHECK(wPair <= 240 && wBrief <= 240 && wTwo <= 240 && wRow <= 224 && wRec <= 200 && wTower <= 200,
               "one-line texts: Offerings head %d, briefs %d, the full line %d, a row %d (of 240 / 224); the Tower menu's records %d, pair %d (of 200)", wPair, wBrief, wTwo, wRow, wRec, wTower);
         debugf("[offer] widths: Offerings head %d, briefs %d, full %d, row %d of 240; Tower menu records %d, pair %d of 200\n", wPair, wBrief, wTwo, wRow, wRec, wTower);
+        // the Armory's and the Shrine's lines of help (menu_help: one line, clipped past the box)
+        for (int i = 0; i < WPN_COUNT; i++) { int w = ui_text_width(weapon_desc(i)); debugf("[offer] sword %d help %d: %s\n", i, w, weapon_desc(i)); CHECK(w <= 240, "the Armory's help fits (%d of 240): %s", w, weapon_desc(i)); }
+        for (int i = 0; i < UPG_COUNT; i++) { int w = ui_text_width(UPGRADES[i].desc); CHECK(w <= 240, "the Shrine's help fits (%d of 240): %s", w, UPGRADES[i].desc); }
+        for (int i = 0; i < RELIC_COUNT; i++) { int w = ui_text_width(tower_relic_desc(i)); CHECK(w <= 240, "the Relics' help fits (%d of 240): %s", w, tower_relic_desc(i)); }
+        for (int i = 0; i < tower_pack_count(); i++) { int w = ui_text_width(tower_pack_brief(i)); CHECK(w <= 240, "the Unlocks' help fits (%d of 240): %s", w, tower_pack_brief(i)); }
+        for (int i = 0; i < OFF_COUNT; i++) { int w = ui_text_width(tower_offer_lock(i)); CHECK(w <= 240, "an Offering's lock fits (%d of 240): %s", w, tower_offer_lock(i)); }
     }
     // every Codex page inside its panel: its rows and text within the page's room, its title on one line, its pages fewer than
     // the panel's most (a page past the most would be cut), at the smallest overscan, the default and a large one

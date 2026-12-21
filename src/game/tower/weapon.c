@@ -20,17 +20,17 @@ static const struct {
 } WEAPONS[WPN_COUNT] = {
     [WPN_KNIGHT]        = { "Knight's Sword", "The all-rounder", 0, 0,
                             1.0f, 1.0f, 1.0f, 1.0f, 1.0f, -1, 1.0f, 1.0f, 1.0f, 1.0f, false, false, 0, 0, 0, 0, 0, 0 },
-    [WPN_NUBIUM]        = { "Mare Nubium", "Swings 20% faster, 25% less stamina, -25% a hit", 10, 600,
+    [WPN_NUBIUM]        = { "Mare Nubium", "20% faster, -25% stamina, -25% damage", 10, 600,
                             0.75f, 1.0f, 1.2f, 0.75f, 1.0f, -1, 1.0f, 1.0f, 1.0f, 1.0f, false, false, 214, 220, 232, 0, 0, 0 },
     [WPN_FRIGORIS]      = { "Mare Frigoris", "Swings 15% slower, +40% stagger", 15, 900,
                             1.0f, 1.0f, 0.85f, 1.0f, 1.4f, -1, 1.0f, 1.0f, 1.0f, 1.0f, false, false, 178, 214, 255, 0, 0, 0 },
     [WPN_LUNAR_EDGE]    = { "Lunar Edge", "Sword swings -20%, skills +30%", 25, 1500,
                             0.8f, 1.3f, 1.0f, 1.0f, 1.0f, -1, 1.0f, 1.0f, 1.0f, 1.0f, false, true, 120, 196, 255, 0, 0, 0 },
-    [WPN_TRANQUIL]      = { "Mare Requiem", "Perfect dodges: stamina back, skills sooner; -10% damage", 30, 1800,
+    [WPN_TRANQUIL]      = { "Mare Requiem", "Perfect dodges restore; -10% damage", 30, 1800,
                             0.9f, 0.9f, 1.0f, 1.0f, 1.0f, -1, 1.0f, 1.0f, 1.0f, 1.0f, true, false, 150, 222, 200, 0, 0, 0 },
-    [WPN_SOLS_BANE]     = { "Sol's Bane", "+30% on the Shackled Sun, fire halved, -10% elsewhere", 40, 2000,
+    [WPN_SOLS_BANE]     = { "Sol's Bane", "Sun +30%, fire halved, -10% elsewhere", 40, 2000,
                             1.0f, 1.0f, 1.0f, 1.0f, 1.0f, SUN_BOSS_PHASE, 1.3f, 0.9f, 0.5f, 1.0f, false, false, 132, 112, 82, 0, 0, 0 },
-    [WPN_SHADOWSLAYER]  = { "Shadowslayer", "+30% on Shadowborne, its flames halved, -10% elsewhere", 50, 2500,
+    [WPN_SHADOWSLAYER]  = { "Shadowslayer", "Shadowborne +30%, its fire halved, -10%", 50, 2500,
                             1.0f, 1.0f, 1.0f, 1.0f, 1.0f, DRAGON_BOSS_PHASE, 1.3f, 0.9f, 1.0f, 0.5f, false, false, 64, 64, 76, 225, 232, 245 },
     };
 #define PERFECT_STAMINA 0.25f   // Mare Requiem: of max stamina back
