@@ -1,5 +1,4 @@
 **Which ROM:** `Pandemonium.z64` for real hardware, flashcarts and Ares. `The.Pandemonium.z64` for Delta and Mupen.
-Smaller download? **v1.0.1-mono** is the same game with the music in mono (12.7 MB).
 
 **New in 1.0.1**
 - **Skills evolve once a climb:** pick the skill you'll take to its final form, and feel it. Halfmoon Slash is the high-risk, high-reward choice, Moon Blade Dance the safe one, Crescent Cleave between them.
